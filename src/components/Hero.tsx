@@ -145,7 +145,7 @@ const Hero = () => {
                             <div className="relative bg-gray-900/40 backdrop-blur-xl rounded-[2rem] p-4 border border-white/10 shadow-2xl">
                                 <div className="aspect-square bg-gray-800/50 rounded-[1.5rem] overflow-hidden">
                                     <img
-                                        src="/mark-head.jpg"
+                                        src="/mark-head.png"
                                         alt="Profile"
                                         className="w-full h-full object-cover"
                                     />

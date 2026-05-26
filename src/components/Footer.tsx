@@ -8,7 +8,7 @@ const Footer = () => {
             <div className="container mx-auto">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-gray-400 text-sm text-center md:text-left font-medium">
-                        © {currentYear} Your Name. All rights reserved.
+                        © {currentYear} Mark Anthony Villanueva. All rights reserved.
                     </p>
 
                     <p className="text-gray-500 text-sm flex items-center gap-2 font-medium">
