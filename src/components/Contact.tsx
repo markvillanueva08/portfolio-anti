@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { FaGithub, FaLinkedin, FaTwitter, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaEnvelope, FaMapMarkerAlt, FaFacebook } from 'react-icons/fa';
 
 const Contact = () => {
     const ref = useRef(null);
@@ -13,6 +13,8 @@ const Contact = () => {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [botcheck, setBotcheck] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({
@@ -23,17 +25,55 @@ const Contact = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+        if (!accessKey) {
+            setSubmitStatus('error');
+            setErrorMessage('Web3Forms Access Key is missing. Please set VITE_WEB3FORMS_ACCESS_KEY in your .env file.');
+            return;
+        }
+
         setIsSubmitting(true);
+        setSubmitStatus('idle');
+        setErrorMessage('');
 
-        // Simulate form submission
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        try {
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    access_key: accessKey,
+                    name: formData.name,
+                    email: formData.email,
+                    message: formData.message,
+                    subject: `New Portfolio Message from ${formData.name}`,
+                    from_name: 'Portfolio Contact Form',
+                    botcheck: botcheck ? 'yes' : undefined
+                })
+            });
 
-        setIsSubmitting(false);
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', message: '' });
+            const data = await response.json();
 
-        // Reset status after 3 seconds
-        setTimeout(() => setSubmitStatus('idle'), 3000);
+            if (data.success) {
+                setSubmitStatus('success');
+                setFormData({ name: '', email: '', message: '' });
+                setBotcheck(false);
+                // Reset status after 4 seconds
+                setTimeout(() => setSubmitStatus('idle'), 4000);
+            } else {
+                setSubmitStatus('error');
+                setErrorMessage(data.message || 'Something went wrong. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error sending message:', error);
+            setSubmitStatus('error');
+            setErrorMessage('Network error. Please check your internet connection and try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -86,22 +126,10 @@ const Contact = () => {
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500 font-bold uppercase tracking-wider">Email</p>
-                                    <p className="font-bold text-white">your.email@example.com</p>
+                                    <p className="font-bold text-white">markanthonyvillanueva1221@gmail.com</p>
                                 </div>
                             </motion.div>
 
-                            <motion.div
-                                whileHover={{ x: 10 }}
-                                className="flex items-center gap-4 glass-effect p-4 rounded-xl shadow-md border border-white/5"
-                            >
-                                <div className="p-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg text-white">
-                                    <FaPhone className="text-xl" />
-                                </div>
-                                <div>
-                                    <p className="text-sm text-gray-500 font-bold uppercase tracking-wider">Phone</p>
-                                    <p className="font-bold text-white">+1 (555) 123-4567</p>
-                                </div>
-                            </motion.div>
 
                             <motion.div
                                 whileHover={{ x: 10 }}
@@ -112,7 +140,7 @@ const Contact = () => {
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500 font-bold uppercase tracking-wider">Location</p>
-                                    <p className="font-bold text-white">San Francisco, CA</p>
+                                    <p className="font-bold text-white">General Trias, Cavite</p>
                                 </div>
                             </motion.div>
                         </div>
@@ -122,7 +150,7 @@ const Contact = () => {
                             <p className="text-sm text-gray-500 mb-4 font-bold uppercase tracking-wider">Follow me on social media</p>
                             <div className="flex gap-4">
                                 <a
-                                    href="https://github.com"
+                                    href="https://github.com/markvillanueva08   "
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-4 glass-effect-modern rounded-xl hover:bg-white/10 transition-all duration-300 hover:scale-110 text-white shadow-md border border-white/10"
@@ -130,7 +158,7 @@ const Contact = () => {
                                     <FaGithub className="text-2xl" />
                                 </a>
                                 <a
-                                    href="https://linkedin.com"
+                                    href="https://www.linkedin.com/in/mark-anthony-medrano-villanueva/"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-4 glass-effect-modern rounded-xl hover:bg-white/10 transition-all duration-300 hover:scale-110 text-white shadow-md border border-white/10"
@@ -138,12 +166,12 @@ const Contact = () => {
                                     <FaLinkedin className="text-2xl" />
                                 </a>
                                 <a
-                                    href="https://twitter.com"
+                                    href="https://www.facebook.com/markanthony.villanueva.10/"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-4 glass-effect-modern rounded-xl hover:bg-white/10 transition-all duration-300 hover:scale-110 text-white shadow-md border border-white/10"
                                 >
-                                    <FaTwitter className="text-2xl" />
+                                    <FaFacebook className="text-2xl" />
                                 </a>
                             </div>
                         </div>
@@ -156,6 +184,25 @@ const Contact = () => {
                         transition={{ duration: 0.6, delay: 0.4 }}
                     >
                         <form onSubmit={handleSubmit} className="glass-effect-modern rounded-2xl p-8 space-y-6 shadow-xl border border-white/10">
+                            {!import.meta.env.VITE_WEB3FORMS_ACCESS_KEY && (
+                                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm space-y-2">
+                                    <div className="flex items-center gap-2 font-bold text-amber-400">
+                                        <span>⚠️ Developer Mode Note</span>
+                                    </div>
+                                    <p className="leading-relaxed text-left">
+                                        To receive submissions directly in your email, set up a free key at{' '}
+                                        <a
+                                            href="https://web3forms.com"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="underline hover:text-white font-bold transition-colors"
+                                        >
+                                            web3forms.com
+                                        </a>{' '}
+                                        and add it to your <code className="bg-black/30 px-1.5 py-0.5 rounded font-mono text-xs">.env</code> file as <code className="bg-black/30 px-1.5 py-0.5 rounded font-mono text-xs text-amber-300">VITE_WEB3FORMS_ACCESS_KEY</code>.
+                                    </p>
+                                </div>
+                            )}
                             <div>
                                 <label htmlFor="name" className="block text-sm font-bold mb-2 text-white">
                                     Your Name
@@ -203,6 +250,26 @@ const Contact = () => {
                                     placeholder="Tell me about your project..."
                                 />
                             </div>
+
+                            {/* Honeypot field for spam bots */}
+                            <input
+                                type="checkbox"
+                                name="botcheck"
+                                className="hidden"
+                                style={{ display: 'none' }}
+                                checked={botcheck}
+                                onChange={(e) => setBotcheck(e.target.checked)}
+                            />
+
+                            {submitStatus === 'error' && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm font-medium text-left"
+                                >
+                                    {errorMessage || 'An error occurred while sending your message. Please try again.'}
+                                </motion.div>
+                            )}
 
                             <motion.button
                                 type="submit"
